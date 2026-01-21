@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="site-title">Arena Battle Royale</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Fira+Code&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+    <style id="custom-style"></style>
+</head>
+<body>
+    <div class="theme-controls glass-card p-2 d-flex gap-2">
+        <button onclick="setTheme('dark')" class="btn btn-sm btn-dark">Dark</button>
+        <button onclick="setTheme('light')" class="btn btn-sm btn-light">Light</button>
+        <button onclick="setTheme('cyber')" class="btn btn-sm btn-success">Cyber</button>
+        <button onclick="showAdmin()" class="btn btn-sm btn-danger">Admin</button>
+    </div>
+
+    <div class="container mt-5 pt-4">
+        <div id="auth-section" class="row justify-content-center">
+            <div class="col-md-4 glass-card text-center">
+                <h2 id="game-title" class="fw-bold mb-4">⚔️ Arena Battle Royale <span id="turn-status" class="badge rounded-pill bg-secondary small" style="font-size: 0.4em; vertical-align: middle;">CONTROLLO...</span></h2>
+                <input type="text" id="username" class="form-control mb-3" placeholder="Username">
+                <input type="password" id="password" class="form-control mb-3" placeholder="Password">
+                <button onclick="login()" class="btn btn-primary w-100 mb-2">Login</button>
+                <button onclick="register()" class="btn btn-outline-light w-100">Register</button>
+            </div>
+        </div>
+
+        <div id="game-section" class="d-none">
+            <div class="row g-4">
+                <!-- Status & Deck -->
+                <div class="col-md-3">
+                    <div class="glass-card mb-4 border-info">
+                        <h4 id="user-name" class="fw-bold text-info">Player</h4>
+                        <div class="mb-2">
+                            <div class="progress bg-dark" style="height: 12px;">
+                                <div id="hp-bar" class="progress-bar bg-danger" style="width: 100%"></div>
+                            </div>
+                            <small>HP: <span id="user-hp">20</span>/<span id="user-max-hp">20</span></small>
+                        </div>
+                        <div class="mb-2">
+                            <div class="progress bg-dark" style="height: 12px;">
+                                <div id="mana-bar" class="progress-bar bg-primary" style="width: 100%"></div>
+                            </div>
+                            <small>MANA: <span id="user-mana">10</span>/<span id="user-max-mana">10</span></small>
+                        </div>
+                        <div class="x-small text-secondary d-flex justify-content-between mt-2">
+                            <span>⚔️ <b id="attacks-left">3</b></span>
+                            <span>🧘 <b id="meditates-left">1</b></span>
+                            <span>🛡️ <b id="user-shield">No</b></span>
+                        </div>
+                    </div>
+                    
+                    <div class="glass-card">
+                        <h6 class="fw-bold border-bottom pb-2 mb-2">🎴 ACTIVE DECK</h6>
+                        <div id="deck-list"></div>
+                    </div>
+                </div>
+
+                <!-- World & Shop -->
+                <div class="col-md-6">
+                    <div id="target-indicator" class="glass-card mb-2 p-2 border-warning d-none text-center">
+                        <span class="badge bg-warning text-dark">TARGET ACQUISITO: <span class="fw-bold"></span></span>
+                        <button onclick="selectedPlayer=null;update()" class="btn btn-xxs btn-outline-danger ms-2 py-0 px-1" style="font-size: 0.6rem;">Annulla</button>
+                    </div>
+                    <!-- Global Chat -->
+                    <div class="glass-card mb-4" style="height: 300px; display: flex; flex-direction: column;">
+                        <h6 class="fw-bold mb-2">💬 GLOBAL CHAT</h6>
+                        <div id="chat-box" class="flex-grow-1 overflow-auto small mb-2 p-2 bg-black bg-opacity-25 rounded"></div>
+                        <div class="input-group input-group-sm">
+                            <input type="text" id="chat-input" class="form-control" placeholder="Scrivi un messaggio...">
+                            <button onclick="sendChat()" class="btn btn-primary">Invia</button>
+                        </div>
+                    </div>
+
+                    <div class="glass-card mb-4">
+                        <h6 class="fw-bold mb-2">🛠️ CARD WORKSHOP</h6>
+                        <p class="x-small text-secondary mb-3">Le carte speciali richiedono 3 approvazioni dagli altri player per essere attivate.</p>
+                        <div class="row g-2">
+                            <div class="col-8"><input id="new-card-name" class="form-control form-control-sm" placeholder="Nome Carta"></div>
+                            <div class="col-4">
+                                <select id="new-card-effect" class="form-select form-select-sm">
+                                    <option value="attack">Attacco (Max 10)</option>
+                                    <option value="defense">Scudo (Max 1)</option>
+                                    <option value="mana">Mana (Max 5)</option>
+                                    <option value="stun">Stun (Max 1)</option>
+                                    <option value="expand">Aumenta Max Mana (Max 5)</option>
+                                </select>
+                            </div>
+                            <div class="col-4"><input type="number" id="new-card-value" class="form-control form-control-sm" placeholder="Valore"></div>
+                            <div class="col-4"><input type="number" id="new-card-cost" class="form-control form-control-sm" placeholder="Costo"></div>
+                            <div class="col-4"><input type="number" id="new-card-uses" class="form-control form-control-sm" placeholder="Usi (0-3)" title="0 = infiniti"></div>
+                            <div class="col-12 mt-1"><button onclick="createCard()" class="btn btn-sm btn-primary w-100">Crea Carta Speciale</button></div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card">
+                        <h6 class="fw-bold mb-2">🎒 INVENTORY (Tocca per selezionare/deselezionare)</h6>
+                        <div id="inventory-list" class="row row-cols-2 g-2"></div>
+                    </div>
+                </div>
+
+                <!-- Online Players & Approvals -->
+                <div class="col-md-3">
+                    <div class="glass-card mb-4">
+                        <h6 class="fw-bold mb-2">👤 PLAYERS ONLINE</h6>
+                        <p class="x-small text-secondary">Puoi attaccare solo i player online (attivi negli ultimi 5 min).</p>
+                        <div id="players-list"></div>
+                    </div>
+
+                    <div class="glass-card mb-4">
+                        <h6 class="fw-bold mb-2">✅ APPROVALS</h6>
+                        <button onclick="showApprovals()" class="btn btn-sm btn-warning w-100 fw-bold text-dark">Vedi Carte in Attesa</button>
+                    </div>
+
+                    <div class="glass-card">
+                        <h6 class="fw-bold mb-2">⚔️ BATTLE LOG</h6>
+                        <div id="logs" class="x-small text-secondary"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Modal -->
+        <div id="admin-panel" class="d-none position-fixed top-50 start-50 translate-middle glass-card p-4 shadow-lg" style="width: 80%; max-width: 600px; z-index: 2000;">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="m-0">Admin Panel</h4>
+                <button onclick="hideAdmin()" class="btn-close btn-close-white"></button>
+            </div>
+            <input type="password" id="admin-pass" class="form-control mb-3 bg-transparent text-light" placeholder="Admin Password">
+            <div class="d-flex gap-2 mb-3">
+                <button onclick="loadAdminUsers()" class="btn btn-primary btn-sm">Carica Utenti</button>
+                <button onclick="resetChat()" class="btn btn-danger btn-sm">Resetta Chat</button>
+            </div>
+            <div id="admin-user-list" class="overflow-auto" style="max-height: 300px;"></div>
+        </div>
+
+        <!-- Approvals Modal -->
+        <div id="approvals-panel" class="d-none position-fixed top-50 start-50 translate-middle glass-card p-4 shadow-lg" style="width: 80%; max-width: 600px; z-index: 2000;">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="m-0">Carte in Attesa</h4>
+                <button onclick="hideApprovals()" class="btn-close btn-close-white"></button>
+            </div>
+            <div id="approvals-list" class="overflow-auto row g-3" style="max-height: 400px;"></div>
+        </div>
+    </div>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>

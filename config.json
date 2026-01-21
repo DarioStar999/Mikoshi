@@ -1,0 +1,39 @@
+{
+  "game_name": "Mikoshi",
+  "max_daily_hp": 20,
+  "base_max_mana": 10,
+  "mana_regen_minutes": 30,
+  "mana_regen_amount": 1,
+  "special_card_limit": 2,
+  "max_deck_size": 5,
+  "approval_threshold": 3,
+  "max_attacks_per_turn": 3,
+  "max_total_accounts": 100,
+  "max_accounts_per_ip": 2,
+  "admin_password": "root2025%",
+  "custom_card_limits": {
+    "max_damage": 10,
+    "max_shield": 1,
+    "max_mana_regen": 5,
+    "max_stun": 1,
+    "max_expand": 5,
+    "min_mana_cost": 5
+  },
+  "turns": [
+    {"start": "07:45", "end": "08:00"},
+    {"start": "09:50", "end": "10:00"},
+    {"start": "11:50", "end": "12:00"},
+    {"start": "13:50", "end": "14:10"},
+    {"start": "17:00", "end": "20:00"}
+  ],
+  "cards": {
+    "normal": {
+      "max_damage": 5,
+      "cost_range": [1, 5]
+    },
+    "special": {
+      "min_cost": 10,
+      "types": ["attack", "defense", "control", "mana"]
+    }
+  }
+}
